@@ -1,7 +1,7 @@
 /// Multi-selection dialog implementation.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_multi_selector/Controllers/multi_selector_controller.dart';
 import 'package:flutter_multi_selector/Utils/multi_selector_item.dart';

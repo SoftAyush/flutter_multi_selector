@@ -30,3 +30,28 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 build/
 acli.exe
+
+# Test coverage output
+coverage/
+
+# Local dependency overrides
+pubspec_overrides.yaml
+
+# Crash and debug dumps
+hs_err_pid*
+*.dmp
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+
+# Personal Claude Code settings
+.claude/settings.local.json

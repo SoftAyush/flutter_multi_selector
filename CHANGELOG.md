@@ -1,3 +1,24 @@
+## [2.0.0] - 2027-01-01
+
+### ⚠️ Breaking Changes
+- **Moved to `material_ui`**: The package now uses [`material_ui`](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`, which is deprecated as of Flutter 3.50
+- **Higher minimum versions**: Now requires Flutter 3.47.0 and Dart 3.13.0 or later
+- **`decoration` type**: `InputDecoration` now comes from `material_ui`, so one created from `package:flutter/material.dart` is no longer accepted
+
+### 💎 Documentation
+- **New documentation site**: Rebuilt [`documentation`](https://softayush.github.io/flutter_multi_selector) with a live demo, a searchable list of every parameter, copy buttons, and light and dark themes
+- **Fixed examples**: Corrected the install step, which used an invalid version (`^latest`), and the validation example, which never showed its error message
+
+### Migration from 1.2.x
+- Upgrade to Flutter 3.47.0 or later
+- Move your app to `material_ui`:
+  1. Run `flutter pub add material_ui`
+  2. Run `dart fix --apply --code=migrate_design_widgets`, or replace `package:flutter/material.dart` with `package:material_ui/material_ui.dart` yourself
+- The names and behavior of this package's widgets and parameters have not changed
+- Not ready to move your app? Stay on `^1.2.0+1`. In an app that still uses `package:flutter/material.dart`, version 2 ignores your theme and can fail with "No MaterialLocalizations found". See [Flutter's migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#using-migrated-dependencies-in-an-unmigrated-app)
+
+---
+
 ## [1.2.0+1] - 2026-03-25
 
 ### 💎 Documentation Overhaul

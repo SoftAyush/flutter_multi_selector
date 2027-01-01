@@ -1,813 +1,909 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flutter Multi Selector — Step-by-Step Guide</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
-            rel="stylesheet">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root {
-          /* Light Mode - Isar Inspired */
-          --primary: #007bff;
-          --primary-hover: #0056b3;
-          --primary-bg: #e7f3ff;
-          --bg: #ffffff;
-          --bg-alt: #f8f9fa;
-          --surface: #ffffff;
-          --border: #eaedf0;
-          --text: #1a1a1b;
-          --text-muted: #5e6d7a;
-          --text-light: #9ba8b2;
-          --success: #28a745;
-          --code-bg: #f6f8fa;
-          --code-text: #24292e;
-          --header-bg: rgba(255, 255, 255, 0.9);
-          --sidebar-bg: #fff;
-          --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-          --sidebar-width: 280px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter Multi Selector: multi-select dialog and bottom sheet fields</title>
+<meta name="description" content="A Flutter form field that opens a searchable dialog or bottom sheet and shows the selection as removable chips. Try it live and copy the code.">
+<meta property="og:title" content="Flutter Multi Selector">
+<meta property="og:description" content="Multi-select dialog and bottom sheet form fields for Flutter. Try it live and copy the code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://softayush.github.io/flutter_multi_selector/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23515B92'/%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // Set the theme before first paint so the page doesn't flash.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : (dark ? 'dark' : 'light');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Roboto:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #fafafd;
+    --surface: #ffffff;
+    --ink: #1b1b21;
+    --muted: #585a69;
+    --line: #e1e1ec;
+    --accent: #515b92;
+    --on-accent: #ffffff;
+    --soft: #e4e6fa;
+    --on-soft: #2b356b;
+    --code-bg: #f1f1f8;
+    --tok-str: #2b6a4a;
+    --tok-type: #8a4a12;
+    --tok-com: #6a6c7c;
+    --stage: #e4e6f4;
+    --sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --head: 60px;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #121318;
+    --surface: #1a1b22;
+    --ink: #e5e4ec;
+    --muted: #a6a8b8;
+    --line: #2f313d;
+    --accent: #bac3ff;
+    --on-accent: #1f2a5e;
+    --soft: #2b335f;
+    --on-soft: #dee0ff;
+    --code-bg: #1a1b22;
+    --tok-str: #9ad3b0;
+    --tok-type: #f0bd8a;
+    --tok-com: #8b8d9d;
+    --stage: #23263a;
+    color-scheme: dark;
+  }
 
-        [data-theme="dark"] {
-          --primary: #38bdf8;
-          --primary-hover: #0ea5e9;
-          --primary-bg: #0c4a6e;
-          --bg: #0b0e14;
-          --bg-alt: #020617;
-          --surface: #1e293b;
-          --border: #334155;
-          --text: #f1f5f9;
-          --text-muted: #94a3b8;
-          --text-light: #64748b;
-          --code-bg: #0f172a;
-          --code-text: #e2e8f0;
-          --header-bg: rgba(11, 14, 20, 0.9);
-          --sidebar-bg: #0b0e14;
-          --shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
-        }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 24px); -webkit-text-size-adjust: 100%; }
+  body { font: 400 17px/1.6 var(--sans); color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { display: block; flex: none; }
+  .wrap { max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 12px; z-index: 40; padding: 8px 14px; background: var(--surface); border-radius: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar .wrap { height: var(--head); display: flex; align-items: center; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .brand svg { color: var(--accent); }
+  .ver { font: 400 13px var(--mono); color: var(--muted); }
+  .bar nav a { padding: 8px 12px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 15px; border-radius: 8px; }
+  .bar nav a:hover { color: var(--ink); background: var(--soft); }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--muted); }
+  .icon-btn:hover { color: var(--ink); background: var(--soft); }
+  [data-theme="light"] .sun, [data-theme="dark"] .moon { display: none; }
+  #menu-btn { display: none; }
 
-        html {
-          scroll-behavior: smooth;
-        }
+  /* Hero */
+  .hero { padding-block: 56px 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 24px 64px; align-items: end; }
+  h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+  .hero p { color: var(--muted); font-size: 18px; margin-bottom: 18px; }
+  .install { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; font: 400 14px var(--mono); }
+  .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; padding: 0; font-size: inherit; }
 
-        body {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          color: var(--text);
-          background: var(--bg);
-          line-height: 1.8;
-          transition: background-color 0.3s, color 0.3s;
-          overflow-x: hidden;
-        }
+  .copy { flex: none; padding: 6px 12px; font: 500 13px var(--sans); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
+  .copy:hover { color: var(--ink); border-color: var(--accent); }
 
-        /* ── Header ── */
-        header {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 72px;
-          background: var(--header-bg);
-          border-bottom: 1px solid var(--border);
-          display: flex;
-          align-items: center;
-          padding: 0 24px;
-          z-index: 1000;
-          backdrop-filter: blur(12px);
-        }
+  /* Playground */
+  .play { display: grid; grid-template-columns: 250px minmax(0, 1fr) 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .controls { padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+  .controls h2 { font-size: 20px; letter-spacing: -0.01em; line-height: 1.3; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+  .seg label { position: relative; text-align: center; cursor: pointer; }
+  .seg input, .swatches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .seg span { display: block; padding: 6px 4px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .seg input:checked + span { background: var(--accent); color: var(--on-accent); }
+  .seg input:focus-visible + span, .swatches input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .switch { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 15px; cursor: pointer; }
+  .switch span { flex: 1; }
+  .switch input { appearance: none; flex: none; width: 36px; height: 20px; border-radius: 10px; background: var(--muted); position: relative; cursor: pointer; transition: background .15s; }
+  .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); transition: translate .15s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { translate: 16px; }
+  .swatches { display: flex; gap: 12px; }
+  .swatches label { position: relative; width: 30px; height: 30px; }
+  .swatches span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--c); border: 3px solid var(--surface); }
+  .swatches input:checked + span { box-shadow: 0 0 0 2px var(--ink); }
 
-        .menu-btn {
-          display: none;
-          background: transparent;
-          border: none;
-          color: var(--text);
-          font-size: 20px;
-          cursor: pointer;
-          margin-right: 16px;
-          padding: 8px;
-        }
+  .out { display: flex; flex-direction: column; min-width: 0; border-inline: 1px solid var(--line); background: var(--code-bg); }
+  .out header { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 0 24px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .out pre { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 14px 24px 24px; background: none; font-size: 13px; }
+  .log { padding: 12px 24px; border-top: 1px solid var(--line); font: 400 13px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; min-height: 64px; }
+  .log b { color: var(--ink); font-weight: 600; }
 
-        .header-logo {
-          font-weight: 800;
-          font-size: 20px;
-          color: var(--text);
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          letter-spacing: -1.5px;
-          text-decoration: none;
-        }
+  .stage { background: var(--stage); padding: 28px; display: grid; place-items: center; }
 
-        .header-logo i {
-          color: var(--primary);
-          font-size: 24px;
-        }
+  /* The phone always uses Flutter's light Material 3 colors, like a screenshot would. */
+  .phone { --w: #515b92; --pick: #515b92; position: relative; width: 100%; max-width: 312px; height: 600px; overflow: hidden; background: #fbf8ff; color: #1b1b21; border: 8px solid #1b1b21; border-radius: 36px; font-family: Roboto, system-ui, sans-serif; font-size: 15px; line-height: 1.35; color-scheme: light; }
+  .phone button { font-family: inherit; }
+  .phone :focus-visible { outline-color: #1b1b21; }
+  .appbar { background: #dee0ff; padding: 22px 18px 14px; font-size: 20px; }
+  .page { padding: 26px 16px; }
+  .field { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 15px 12px 15px 14px; background: none; border: 1px solid #767680; border-radius: 4px; text-align: left; }
+  .field .lab { position: absolute; top: -9px; left: 10px; padding: 0 4px; background: #fbf8ff; font-size: 12px; color: #46464f; }
+  .field.err { border-color: #ba1a1a; color: #ba1a1a; }
+  .field.err .lab { color: #ba1a1a; }
+  .msg { margin: 5px 14px 0; font-size: 12px; color: #ba1a1a; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; font-size: 14px; color: var(--pick); border: 1px solid var(--pick); border-radius: 6px; background: color-mix(in srgb, var(--pick) 6%, transparent); }
+  .tag button { display: grid; place-items: center; width: 28px; height: 30px; border: 0; background: none; color: inherit; }
 
-        .header-badge {
-          background: var(--primary-bg);
-          color: var(--primary);
-          padding: 4px 12px;
-          border-radius: 99px;
-          font-size: 11px;
-          font-weight: 800;
-          margin-left: 10px;
-          text-transform: uppercase;
-        }
+  .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .54); display: flex; }
+  .panel { display: flex; flex-direction: column; background: #fbf8ff; min-height: 0; }
+  .sheet { align-items: flex-end; }
+  .sheet .panel { width: 100%; height: 80%; border-radius: 20px 20px 0 0; }
+  .dialog { align-items: center; justify-content: center; }
+  .dialog .panel { width: 90%; height: 90%; border-radius: 16px; padding: 12px 6px 0; }
+  .grip { width: 36px; height: 4px; border-radius: 2px; margin: 12px auto 4px; background: #b4b4bd; flex: none; }
+  .p-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 8px 0 16px; font-size: 20px; }
+  .sheet .p-head { font-weight: 600; }
+  .p-head button { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; color: #46464f; }
+  .p-head button:hover { background: rgb(0 0 0 / .06); }
+  .p-search { margin: 2px 16px 8px; }
+  .p-search input { width: 100%; height: 44px; padding: 0 14px; font-size: 16px; border: 1px solid #c7c5d0; border-radius: 12px; background: #fff; color: inherit; }
+  .p-search input:focus { outline: 2px solid var(--w); outline-offset: -2px; }
+  .sheet .p-search input { border-color: transparent; background: #ecebf2; }
+  .p-all { margin: 2px 16px 8px; min-height: 42px; font-size: 14px; font-weight: 500; background: none; border: 1px solid var(--w); border-radius: 8px; }
+  .sheet .p-all { border-color: rgb(81 91 146 / .5); color: var(--w); border-radius: 10px; }
+  .sheet .p-all.clear { color: #ba1a1a; border-color: rgb(186 26 26 / .5); }
+  .p-items { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c7c5d0 transparent; }
+  .sheet .p-items { border-top: 1px solid #d9d8e2; }
+  .p-items.list { padding: 4px 8px; }
+  .row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px; border: 0; background: none; border-radius: 8px; text-align: left; }
+  .row:hover { background: rgb(0 0 0 / .04); }
+  .row i { width: 18px; height: 18px; border: 2px solid #46464f; border-radius: 3px; display: grid; place-items: center; color: #fff; }
+  .row svg, .chip svg { display: none; }
+  .row[aria-checked="true"] { color: var(--pick); font-weight: 600; }
+  .row[aria-checked="true"] i { background: var(--pick); border-color: var(--pick); }
+  .row[aria-checked="true"] svg, .chip[aria-checked="true"] svg { display: block; }
+  .p-items.chips { padding: 16px; display: flex; flex-wrap: wrap; gap: 10px 8px; align-content: flex-start; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 13px; font-size: 14px; font-weight: 500; background: #e4e1e9; border: 1px solid #c7c5d0; border-radius: 8px; }
+  .chip[aria-checked="true"] { color: var(--pick); font-weight: 600; border-color: var(--pick); background: color-mix(in srgb, var(--pick) 12%, #fbf8ff); }
+  .none { width: 100%; padding: 36px 16px; text-align: center; color: #6a6a75; }
+  .p-foot { display: flex; gap: 12px; padding: 10px 16px 16px; font-size: 15px; }
+  .p-foot button { min-height: 44px; border: 0; background: none; font-weight: 500; letter-spacing: .02em; }
+  .p-foot .no { color: #55555f; }
+  .p-foot .yes { background: var(--pick); color: #fff; font-weight: 600; }
+  .sheet .no { flex: 1; border: 1px solid #c7c5d0; border-radius: 12px; }
+  .sheet .yes { flex: 2; border-radius: 12px; }
+  .dialog .p-foot { justify-content: space-between; padding: 8px; }
+  .dialog .no { padding: 0 20px; }
+  .dialog .yes { padding: 0 24px; border-radius: 8px; }
 
-        .header-actions {
-          margin-left: auto;
-          display: flex;
-          gap: 16px;
-          align-items: center;
-        }
+  /* Docs */
+  .docs { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 72px; padding-block: 88px 40px; }
+  .toc { position: sticky; top: calc(var(--head) + 24px); align-self: start; max-height: calc(100vh - var(--head) - 48px); overflow-y: auto; font-size: 15px; }
+  .toc a { display: block; padding: 6px 12px; color: var(--muted); text-decoration: none; border-radius: 7px; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current] { color: var(--on-soft); background: var(--soft); font-weight: 600; }
+  main section + section { margin-top: 80px; }
+  main h2 { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 14px; text-wrap: balance; }
+  main h3 { font-size: 19px; line-height: 1.35; margin: 36px 0 8px; }
+  main p, main ul, main ol { max-width: 66ch; }
+  main p + p, main ul { margin-top: 12px; }
+  main ul { padding-left: 20px; }
+  main li + li { margin-top: 6px; }
+  code { font: 400 .87em var(--mono); background: var(--code-bg); padding: .12em .3em; border-radius: 5px; overflow-wrap: break-word; }
+  pre { font: 400 14px/1.65 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; overflow-x: auto; tab-size: 2; }
+  pre { scrollbar-width: thin; }
+  pre, code, .install { font-variant-ligatures: none; }
+  pre code { font: inherit; background: none; padding: 0; overflow-wrap: normal; }
+  .snip { position: relative; margin: 18px 0; max-width: 780px; }
+  .snip .copy { position: absolute; top: 10px; right: 10px; }
+  .snip pre { padding-right: 88px; }
+  .k { color: var(--accent); font-weight: 600; }
+  .s { color: var(--tok-str); }
+  .t { color: var(--tok-type); }
+  .c { color: var(--tok-com); }
 
-        .theme-toggle {
-          width: 40px;
-          height: 40px;
-          border-radius: 12px;
-          background: transparent;
-          border: 1px solid var(--border);
-          color: var(--text-muted);
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 18px;
-          transition: all 0.2s;
-        }
+  .note { max-width: 780px; margin: 18px 0; padding: 14px 18px; background: var(--soft); color: var(--on-soft); border-radius: 10px; font-size: 16px; }
+  .note code { background: none; padding: 0; font-weight: 600; }
 
-        .theme-toggle:hover {
-          background: var(--bg-alt);
-          color: var(--primary);
-          border-color: var(--primary);
-        }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; max-width: 860px; margin-top: 28px; }
+  .pair h3 { margin-top: 0; font: 600 15px/1.4 var(--mono); overflow-wrap: anywhere; }
+  .pair p { color: var(--muted); font-size: 16px; }
 
-        .btn-github {
-          color: var(--text-muted);
-          font-size: 20px;
-          text-decoration: none;
-          transition: color 0.2s;
-        }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 28px; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); }
+  .shots figcaption { margin-top: 10px; font-size: 15px; color: var(--muted); }
 
-        .btn-github:hover {
-          color: var(--primary);
-        }
+  .filter { display: block; width: 100%; max-width: 360px; height: 44px; margin: 20px 0 8px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  th { text-align: left; font-weight: 600; }
+  thead th { padding: 10px 16px 10px 0; color: var(--muted); font-size: 14px; }
+  tbody th[scope="rowgroup"] { padding: 30px 0 8px; font-size: 18px; }
+  td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { width: 250px; }
+  td:first-child code { background: none; padding: 0; font-weight: 600; font-size: 14px; }
+  td small { display: block; font: 400 12.5px/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  td:last-child { width: 130px; font: 400 13px/1.7 var(--mono); color: var(--muted); padding-right: 0; }
+  .only { white-space: nowrap; color: var(--accent); font-weight: 600; }
+  .empty { padding: 24px 0; color: var(--muted); }
 
-        /* ── Sidebar ── */
-        .sidebar {
-          position: fixed;
-          top: 72px;
-          left: 0;
-          bottom: 0;
-          width: var(--sidebar-width);
-          background: var(--sidebar-bg);
-          border-right: 1px solid var(--border);
-          padding: 32px 0;
-          overflow-y: auto;
-          z-index: 50;
-          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+  details { max-width: 780px; border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { padding: 16px 0; font-weight: 600; cursor: pointer; }
+  details > :not(summary) { margin-bottom: 18px; }
 
-        .sidebar-group {
-          padding: 0 24px;
-          margin-bottom: 32px;
-        }
+  .foot { border-top: 1px solid var(--line); margin-top: 48px; padding-block: 28px; font-size: 15px; color: var(--muted); }
+  .foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .foot .wrap > :first-child { margin-right: auto; }
 
-        .sidebar-group h4 {
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 1.5px;
-          color: var(--text-light);
-          margin-bottom: 12px;
-          font-weight: 800;
-        }
+  [hidden] { display: none !important; }
 
-        .sidebar a {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 16px;
-          color: var(--text-muted);
-          text-decoration: none;
-          font-size: 15px;
-          font-weight: 600;
-          border-radius: 12px;
-          transition: all 0.2s;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-          color: var(--primary);
-          background: var(--primary-bg);
-        }
-
-        /* ── Main ── */
-        .main {
-          margin-left: var(--sidebar-width);
-          margin-top: 72px;
-          padding: 64px 80px;
-          max-width: 1200px;
-          transition: transform 0.3s;
-        }
-
-        section {
-          margin-bottom: 100px;
-          max-width: 900px;
-          animation: fadeIn 0.8s ease-out;
-        }
-
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 {
-          font-size: clamp(32px, 5vw, 64px);
-          font-weight: 800;
-          margin-bottom: 24px;
-          letter-spacing: -2.5px;
-          line-height: 1.1;
-        }
-
-        h2 {
-          font-size: clamp(24px, 4vw, 36px);
-          font-weight: 800;
-          margin: 64px 0 32px;
-          letter-spacing: -1.2px;
-        }
-
-        h3 {
-          font-size: 24px;
-          font-weight: 700;
-          margin: 40px 0 20px;
-          letter-spacing: -0.6px;
-        }
-
-        p {
-          margin-bottom: 24px;
-          color: var(--text-muted);
-          font-size: clamp(16px, 1.1vw, 19px);
-        }
-
-        .hero-subtitle {
-          font-size: clamp(18px, 1.5vw, 24px);
-          color: var(--text-muted);
-          margin-bottom: 56px;
-          font-weight: 500;
-          line-height: 1.6;
-        }
-
-        /* ── Features Card ── */
-        .feature-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 32px;
-          margin-top: 48px;
-        }
-
-        .card {
-          background: var(--bg-alt);
-          border-radius: 24px;
-          padding: 40px;
-          border: 1px solid transparent;
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .card:hover {
-          background: var(--surface);
-          border-color: var(--primary);
-          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-          transform: translateY(-4px);
-        }
-
-        .card i {
-          color: var(--primary);
-          font-size: 28px;
-          margin-bottom: 24px;
-          display: block;
-        }
-
-        .card h4 {
-          font-size: 20px;
-          font-weight: 700;
-          margin-bottom: 12px;
-        }
-
-        /* ── Code Blocks ── */
-        pre {
-          background: var(--code-bg);
-          color: var(--code-text);
-          border-radius: 20px;
-          padding: 32px;
-          overflow-x: auto;
-          font-family: 'Fira Code', monospace;
-          font-size: 14px;
-          margin: 32px 0;
-          border: 1px solid var(--border);
-          box-shadow: var(--shadow);
-          position: relative;
-        }
-
-        pre::before {
-          content: attr(data-lang);
-          position: absolute;
-          top: 12px;
-          right: 20px;
-          font-size: 10px;
-          text-transform: uppercase;
-          font-weight: 800;
-          color: var(--text-light);
-          opacity: 0.5;
-        }
-
-        /* ── Tables ── */
-        .table-container {
-          overflow-x: auto;
-          margin: 40px 0;
-          border: 1px solid var(--border);
-          border-radius: 24px;
-          box-shadow: var(--shadow);
-        }
-
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 16px;
-          text-align: left;
-        }
-
-        th {
-          padding: 24px;
-          background: var(--bg-alt);
-          font-weight: 800;
-          border-bottom: 1px solid var(--border);
-        }
-
-        td {
-          padding: 24px;
-          border-bottom: 1px solid var(--border);
-        }
-
-        /* ── Showcase ── */
-        .showcase {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-          gap: 48px;
-          margin: 56px 0;
-        }
-
-        .showcase-item {
-          text-align: center;
-        }
-
-        .showcase-item img {
-          width: 100%;
-          max-width: 320px;
-          border-radius: 28px;
-          box-shadow: 0 40px 80px rgba(0, 0, 0, 0.15);
-          margin-bottom: 24px;
-          border: 1px solid var(--border);
-          transition: transform 0.4s;
-        }
-
-        /* ── Steps ── */
-        .step-list {
-          margin: 40px 0;
-        }
-
-        .step-item {
-          display: flex;
-          gap: 32px;
-          margin-bottom: 56px;
-        }
-
-        .step-number {
-          width: 48px;
-          height: 48px;
-          border-radius: 16px;
-          background: var(--primary);
-          color: #fff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 800;
-          font-size: 20px;
-          flex-shrink: 0;
-          box-shadow: 0 10px 20px rgba(0, 123, 255, 0.3);
-        }
-
-        .step-box {
-          flex: 1;
-          padding: 40px;
-          background: var(--bg-alt);
-          border-radius: 28px;
-          border: 1px solid var(--border);
-        }
-
-        .step-box h3 { margin-top: 0; }
-
-        /* ── Drawer Backdrop ── */
-        .overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0, 0, 0, 0.4);
-          z-index: 40;
-          backdrop-filter: blur(4px);
-          opacity: 0;
-          visibility: hidden;
-          transition: all 0.3s;
-        }
-
-        .overlay.active {
-          opacity: 1;
-          visibility: visible;
-        }
-
-        /* ── FAQ ── */
-        .faq-item {
-          margin-bottom: 32px;
-        }
-
-        .faq-item h4 {
-          font-size: 18px;
-          font-weight: 700;
-          margin-bottom: 8px;
-          color: var(--text);
-        }
-
-        .faq-item p {
-          font-size: 15px;
-          margin-bottom: 0;
-        }
-
-        /* ── Footer ── */
-        footer {
-          border-top: 1px solid var(--border);
-          padding: 64px 0;
-          margin-top: 120px;
-          text-align: center;
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 1024px) {
-          .sidebar { transform: translateX(-100%); width: 320px; }
-          .sidebar.open { transform: translateX(0); }
-          .main { margin-left: 0; padding: 48px 24px; }
-          .menu-btn { display: block; }
-          header { height: 64px; }
-          .sidebar { top: 64px; }
-          .step-item { flex-direction: column; gap: 16px; }
-          .step-box { padding: 24px; }
-        }
-    </style>
+  @media (max-width: 1120px) {
+    .play { grid-template-columns: minmax(0, 1fr) 360px; }
+    .stage { grid-column: 2; grid-row: 1 / 3; }
+    .out { grid-column: 1; border-inline: 0; border-top: 1px solid var(--line); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .controls h2 { grid-column: 1 / -1; }
+    .docs { gap: 40px; }
+  }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+    .play { grid-template-columns: minmax(0, 1fr); }
+    .stage { grid-column: 1; grid-row: auto; padding: 24px 16px; }
+    .stage { order: -1; }
+    .docs { grid-template-columns: minmax(0, 1fr); padding-top: 64px; }
+    #menu-btn { display: grid; }
+    .toc { display: none; position: fixed; inset: var(--head) 0 auto; z-index: 25; max-height: calc(100dvh - var(--head)); padding: 12px 24px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .toc.open { display: block; }
+    .toc a { padding: 11px 12px; font-size: 16px; }
+    .shots { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+    main section + section { margin-top: 64px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding-inline: 16px; }
+    .bar nav, .ver { display: none; }
+    .controls { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+    .out header { padding-left: 20px; }
+    .out pre, .log { padding-inline: 20px; }
+    .pair { grid-template-columns: 1fr; gap: 28px; }
+    .install code { white-space: normal; }
+    .snip pre { padding: 50px 16px 16px; }
+    main h2 { font-size: 27px; }
+    thead { display: none; }
+    tr { display: block; padding: 12px 0; border-top: 1px solid var(--line); }
+    tr:has(th) { border: 0; padding: 0; }
+    td, td:first-child, td:last-child { display: block; width: auto; padding: 0; border: 0; }
+    td + td { margin-top: 4px; }
+    td:last-child:not(:empty, .req)::before { content: 'Default: '; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
 </head>
-
 <body>
+<a class="skip" href="#start">Skip to the docs</a>
 
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
-
-<header>
-    <button class="menu-btn" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
-    </button>
-    <a href="#" class="header-logo">
-        <i class="fas fa-layer-group"></i>
-        <span>Flutter Multi Selector</span>
-        <span class="header-badge" id="version-badge">latest</span>
+<div class="bar">
+  <div class="wrap">
+    <a class="brand" href="#overview">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Flutter Multi Selector
     </a>
-    <div class="header-actions">
-        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">
-            <i class="fas fa-moon"></i>
-        </button>
-        <a href="https://github.com/SoftAyush/flutter_multi_selector" target="_blank"
-           class="btn-github">
-            <i class="fab fa-github"></i>
-        </a>
-    </div>
-</header>
+    <span class="ver" id="version">2.0.0</span>
+    <nav aria-label="Project links">
+      <a href="https://pub.dev/packages/flutter_multi_selector">pub.dev</a>
+      <a href="https://github.com/SoftAyush/flutter_multi_selector">GitHub</a>
+    </nav>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme">
+      <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+      <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+    </button>
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Table of contents" aria-expanded="false" aria-controls="toc">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</div>
 
-<nav class="sidebar" id="sidebar">
-    <div class="sidebar-group">
-        <h4>Introduction</h4>
-        <a href="#overview">Welcome</a>
-        <a href="#features">Features</a>
+<div class="wrap" id="overview">
+  <div class="hero">
+    <h1>Let people pick more than one.</h1>
+    <div>
+      <p>A Flutter form field that opens a searchable dialog or bottom sheet, then shows the selection as removable chips.</p>
+      <div class="install">
+        <code id="install-cmd">flutter pub add flutter_multi_selector</code>
+        <button class="copy" type="button" data-copy="install-cmd">Copy</button>
+      </div>
     </div>
-    <div class="sidebar-group">
-        <h4>Beginner's Guide</h4>
-        <a href="#start">Step-by-Step Tutorial</a>
-        <a href="#data-dive">Understanding Data</a>
-    </div>
-    <div class="sidebar-group">
-        <h4>Usage Guide</h4>
-        <a href="#dialog">Dialog Field</a>
-        <a href="#bottomsheet">BottomSheet Field</a>
-        <a href="#validation">Form Validation</a>
-    </div>
-    <div class="sidebar-group">
-        <h4>Resources</h4>
-        <a href="#showcase">Gallery Showcase</a>
-        <a href="#faq">Common Questions</a>
-        <a href="#changelog">Changelog</a>
-        <a href="#api">Detailed API</a>
-    </div>
-</nav>
+  </div>
 
-<div class="main">
-    <section id="overview">
-        <h1>The perfect selection <br/> for your premium app.</h1>
-        <p class="hero-subtitle">
-            A developer-friendly Flutter package for intuitive multi-selection.
-            Whether you are a beginner or a pro, building beautiful interfaces is now effortless.
-        </p>
-
-        <div class="feature-grid" id="features">
-            <div class="card">
-                <i class="fas fa-graduation-cap"></i>
-                <h4>Beginner Friendly</h4>
-                <p>Clean API, detailed documentation, and simple implementation patterns.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-gem"></i>
-                <h4>Premium UI</h4>
-                <p>Tailored for high-end applications with a focus on visual excellence.</p>
-            </div>
+  <div class="play" id="features">
+    <form class="controls" id="controls">
+      <h2>Set it up, then copy the code</h2>
+      <fieldset>
+        <legend>Opens as</legend>
+        <div class="seg">
+          <label><input type="radio" name="view" value="sheet" checked><span>Sheet</span></label>
+          <label><input type="radio" name="view" value="dialog"><span>Dialog</span></label>
         </div>
-    </section>
+      </fieldset>
+      <fieldset>
+        <legend>Shows items as</legend>
+        <div class="seg">
+          <label><input type="radio" name="items" value="list" checked><span>Checkboxes</span></label>
+          <label><input type="radio" name="items" value="chips"><span>Chips</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Options</legend>
+        <label class="switch"><span>Search</span><input type="checkbox" role="switch" name="search" checked></label>
+        <label class="switch"><span>Select all</span><input type="checkbox" role="switch" name="all" checked></label>
+        <label class="switch"><span>Selected items first</span><input type="checkbox" role="switch" name="first"></label>
+        <label class="switch"><span>Require a selection</span><input type="checkbox" role="switch" name="required"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Selected color</legend>
+        <div class="swatches">
+          <label style="--c:#515b92"><input type="radio" name="color" value="" checked aria-label="Theme color"><span></span></label>
+          <label style="--c:#009688"><input type="radio" name="color" value="teal" aria-label="Teal"><span></span></label>
+          <label style="--c:#673ab7"><input type="radio" name="color" value="deepPurple" aria-label="Deep purple"><span></span></label>
+          <label style="--c:#e91e63"><input type="radio" name="color" value="pink" aria-label="Pink"><span></span></label>
+        </div>
+      </fieldset>
+    </form>
 
-    <!-- Detailed Step-by-Step Tutorial -->
+    <div class="out">
+      <header>Dart <button class="copy" type="button" data-copy="gen">Copy</button></header>
+      <pre tabindex="0" aria-label="Generated Dart code"><code id="gen"></code></pre>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+
+    <div class="stage">
+      <div class="phone" id="phone" role="group" aria-label="Live preview of the field">
+        <div class="appbar">Edit profile</div>
+        <div class="page" id="page"></div>
+        <div id="overlay"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap docs">
+  <nav class="toc" id="toc" aria-label="On this page">
+    <a href="#start">Get started</a>
+    <a href="#dialog">Dialog or sheet</a>
+    <a href="#data-dive">Your own objects</a>
+    <a href="#validation">Validation</a>
+    <a href="#styling">Styling</a>
+    <a href="#showcase">Screenshots</a>
+    <a href="#api">Parameters</a>
+    <a href="#faq">Questions</a>
+    <a href="#changelog">Changelog</a>
+  </nav>
+
+  <main>
     <section id="start">
-        <h2>Step-by-Step Tutorial 🚀</h2>
-        <p>Let's build your first multi-selector in 4 easy steps.</p>
+      <h2>Get started</h2>
+      <p>You need a list of items, a field, and somewhere to keep the result.</p>
 
-        <div class="step-list">
-            <div class="step-item">
-                <div class="step-number">1</div>
-                <div class="step-box">
-                    <h3>Add the Dependency</h3>
-                    <p>Open your <code>pubspec.yaml</code> and add the package manually or via CLI.
-                    </p>
-                    <pre data-lang="yaml">dependencies:
-  flutter_multi_selector: ^latest</pre>
-                    <p><strong>Tip:</strong> Run <code>flutter pub get</code> to finalize the
-                        installation.</p>
-                </div>
-            </div>
+      <h3>1. Add the package</h3>
+      <p>Run <code>flutter pub add flutter_multi_selector</code>, or add it to <code>pubspec.yaml</code> yourself and run <code>flutter pub get</code>.</p>
+      <div class="snip"><pre><code id="yaml">dependencies:
+  flutter_multi_selector: ^2.0.0</code></pre></div>
+      <p>Version 2 needs Flutter 3.47.0 or later and an app that uses <a href="https://pub.dev/packages/material_ui"><code>material_ui</code></a>. If your app still uses <code>package:flutter/material.dart</code>, use <code>^1.2.0+1</code> or <a href="https://github.com/SoftAyush/flutter_multi_selector/blob/main/CHANGELOG.md">follow the migration steps</a>.</p>
 
-            <div class="step-item">
-                <div class="step-number">2</div>
-                <div class="step-box">
-                    <h3>Wrap Your Items</h3>
-                    <p>The library uses <code>MultiSelectorItem</code> to handle labels and values.
-                        It is generic, so you can use any data type.</p>
-                    <pre data-lang="dart">// Simple string list
-final items = ["Red", "Green", "Blue"]
-    .map((c) => MultiSelectorItem(c, c))
-    .toList();</pre>
-                </div>
-            </div>
+      <h3>2. Turn your data into items</h3>
+      <p>Each <code>MultiSelectorItem</code> has a value, which your code gets back, and a label, which people see.</p>
+      <div class="snip"><pre><code>import 'package:flutter_multi_selector/flutter_multi_selector.dart';
 
-            <div class="step-item">
-                <div class="step-number">3</div>
-                <div class="step-box">
-                    <h3>Display the Widget</h3>
-                    <p>Place the selector in your UI. Use <code>DialogField</code> for focus or
-                        <code>BottomSheetField</code> for a modern feel.</p>
-                    <pre data-lang="dart">MultiSelectorDialogField&lt;String&gt;(
+final fruits = ['Apple', 'Banana', 'Cherry', 'Date'];
+
+final items = fruits
+    .map((fruit) => MultiSelectorItem(fruit, fruit))
+    .toList();</code></pre></div>
+
+      <h3>3. Add the field</h3>
+      <p>Put it anywhere in your widget tree. <code>items</code> and <code>onConfirm</code> are the only required parameters.</p>
+      <div class="snip"><pre><code>MultiSelectorDialogField&lt;String&gt;(
   items: items,
-  onConfirm: (values) => print(values),
-)</pre>
-                </div>
-            </div>
+  title: const Text('Select fruits'),
+  buttonText: const Text('Select fruits'),
+  onConfirm: (values) {
+    setState(() => _selectedFruits = values);
+  },
+)</code></pre></div>
 
-            <div class="step-item">
-                <div class="step-number">4</div>
-                <div class="step-box">
-                    <h3>Handle the Result</h3>
-                    <p>Use the <code>onConfirm</code> callback to capture the selected values and
-                        update your app state.</p>
-                    <pre data-lang="dart">onConfirm: (List&lt;String&gt; selected) {
-  setState(() => _mySelection = selected);
-}</pre>
-                </div>
-            </div>
-        </div>
+      <h3>4. Use the result</h3>
+      <p><code>onConfirm</code> runs when someone confirms, and again when they remove a chip under the field. Both times it gets the full, current selection as a <code>List</code> of your value type.</p>
     </section>
 
     <section id="dialog">
-        <h2>Dialog Field Guide 💬</h2>
-        <p>Place the selector in your UI. Use <code>DialogField</code> for focus or <code>BottomSheetField</code>
-            for a modern feel.</p>
-        <pre data-lang="dart">MultiSelectorDialogField&lt;String&gt;(
+      <h2>Dialog or bottom sheet</h2>
+      <p>Both fields take almost the same parameters, so you can usually switch by changing the class name.</p>
+      <div class="pair">
+        <div>
+          <h3>MultiSelectorDialogField</h3>
+          <p>A centered dialog that fills up to 90% of the screen. Good for long lists and larger screens. Set its size with <code>dialogWidth</code> and <code>dialogHeight</code>.</p>
+        </div>
+        <div id="bottomsheet">
+          <h3>MultiSelectorBottomSheetField</h3>
+          <p>A sheet that slides up within thumb reach. Good for quick picks on phones. It takes 60% of the screen height unless you set <code>heightFraction</code>.</p>
+        </div>
+      </div>
+      <div class="snip"><pre><code>MultiSelectorBottomSheetField&lt;String&gt;(
   items: items,
-  onConfirm: (values) => print(values),
-)</pre>
-    </section>
-
-    <section id="bottomsheet">
-        <h2>BottomSheet Field Guide 📱</h2>
-        <p>An elegant, native-feeling mobile interaction. Perfect for quick selections.</p>
-        <pre data-lang="dart">MultiSelectorBottomSheetField&lt;String&gt;(
-  items: items,
+  title: const Text('Select fruits'),
   searchable: true,
+  showSelectAll: true,
+  heightFraction: 0.75,
   onConfirm: (values) => print(values),
-)</pre>
+)</code></pre></div>
     </section>
 
     <section id="data-dive">
-        <h2>Deep Dive into Data 📊</h2>
-        <p>
-            One of the most powerful features is the generic <code>MultiSelectorItem&lt;T&gt;</code>.
-            It allows you to use your own custom objects directly as values.
-        </p>
-        <h3>Using Custom Objects</h3>
-        <pre data-lang="dart">class User {
+      <h2>Use your own objects as values</h2>
+      <p>Values can be any type: strings, ints, enums or your own classes. You get the same type back, with no IDs to look up.</p>
+      <div class="snip"><pre><code>class User {
+  const User(this.id, this.name);
   final int id;
   final String name;
-  User(this.id, this.name);
+
+  @override
+  bool operator ==(Object other) => other is User && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
-// Convert users to items
-final userItems = users.map((u) => MultiSelectorItem(u, u.name)).toList();
-
-// Now 'values' will be a List&lt;User&gt;
 MultiSelectorDialogField&lt;User&gt;(
-  items: userItems,
-  onConfirm: (values) => print(values[0].id),
-)</pre>
+  items: users.map((u) => MultiSelectorItem(u, u.name)).toList(),
+  initialValue: currentTeam,
+  onConfirm: (team) => print(team.map((u) => u.id)),
+)</code></pre></div>
+      <p class="note">Selections are matched with <code>==</code>. If <code>initialValue</code> may hold different instances from <code>items</code>, such as after a refetch, override <code>==</code> and <code>hashCode</code> as above, or those items won't appear selected.</p>
     </section>
 
     <section id="validation">
-        <h2>Validation Guide 🛠</h2>
-        <p>Need to force a selection? Use the <code>validator</code> property within a
-            <code>Form</code>.</p>
-        <pre data-lang="dart">MultiSelectorBottomSheetField&lt;String&gt;(
+      <h2>Validate in a form</h2>
+      <p>Both widgets extend <code>FormField</code>, so <code>validator</code>, <code>onSaved</code> and <code>Form.validate()</code> work as they do for a text field.</p>
+      <div class="snip"><pre><code>MultiSelectorBottomSheetField&lt;String&gt;(
   items: items,
-  validator: (selected) {
-    if (selected == null || selected.isEmpty) {
-      return "Please select at least one item!";
+  buttonText: const Text('Select fruits'),
+  decoration: const InputDecoration(
+    labelText: 'Fruits',
+    border: OutlineInputBorder(),
+  ),
+  validator: (values) {
+    if (values == null || values.isEmpty) {
+      return 'Select at least one fruit';
     }
-    return null; // All good!
+    return null;
   },
-  autovalidateMode: AutovalidateMode.onUserInteraction,
   onConfirm: (values) => print(values),
-)</pre>
+)</code></pre></div>
+      <p class="note">Set a <code>decoration</code> when you validate. The error message is shown through it. Without one, the field turns red but the message isn't displayed.</p>
+    </section>
+
+    <section id="styling">
+      <h2>Match your app</h2>
+      <p>The field picks up your app's theme. Override only what you need, or color each item by its value with <code>colorBuilder</code>.</p>
+      <div class="snip"><pre><code>MultiSelectorDialogField&lt;String&gt;(
+  items: items,
+  selectedColor: Colors.deepPurple,
+  checkColor: Colors.white,
+  unselectedColor: Colors.transparent, // outlined checkboxes
+  fieldShape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(15),
+    side: const BorderSide(color: Colors.deepPurple, width: 2),
+  ),
+  onConfirm: (values) => print(values),
+)</code></pre></div>
+      <p>To replace the field's button entirely, pass a <code>buttonBuilder</code>.</p>
     </section>
 
     <section id="showcase">
-        <h2>The Look</h2>
-        <div class="showcase">
-            <div class="showcase-item">
-                <img src="img/dialog_list.jpeg" alt="Dialog">
-                <span>Dialog List View</span>
-            </div>
-            <div class="showcase-item">
-                <img src="img/bottomsheet_chip.jpeg" alt="BottomSheet">
-                <span>BottomSheet Chip Grid</span>
-            </div>
-        </div>
-    </section>
-
-    <section id="changelog">
-        <h2>Changelog 📝</h2>
-        <p>Stay up to date with the latest features and improvements.</p>
-
-        <div class="step-box">
-            <h3>v1.2.0+1 (Current)</h3>
-            <p>Released on March 25, 2026</p>
-            <ul style="padding-left: 20px; color: var(--text-muted); font-size: 15px;">
-                <li>✨ <strong>Complete Redesign</strong>: Premium Isar-inspired aesthetic applied across docs.</li>
-                <li>🐣 <strong>Beginner Friendly</strong>: Added "Your First Widget" guide and 4-step tutorial.</li>
-                <li>📊 <strong>Data Modeling</strong>: Detailed guides on using custom objects with `MultiSelectorItem`.</li>
-                <li>📱 <strong>Fully Responsive</strong>: Mobile-optimized navigation drawer and fluid layouts.</li>
-                <li>🔍 <strong>API clarity</strong>: Simplified and expanded documentation for all parameters.</li>
-            </ul>
-        </div>
-        <br/>
-        <p><a href="https://github.com/SoftAyush/flutter_multi_selector/blob/master/CHANGELOG.md" target="_blank"
-              style="color:var(--primary); font-weight:700;">View Full History &rarr;</a></p>
-    </section>
-
-    <section id="faq">
-        <h2>Common Questions (FAQ) ❓</h2>
-        <div class="faq-item">
-            <h4>Can I use custom colors?</h4>
-            <p>Absolutely! Use <code>selectedColor</code>, <code>checkColor</code>, and <code>backgroundColor</code>
-                to match your brand.</p>
-        </div>
-        <div class="faq-item">
-            <h4>Does it support search?</h4>
-            <p>Yes. Just set <code>searchable: true</code> to enable a high-performance search bar.
-            </p>
-        </div>
-        <div class="faq-item">
-            <h4>How do I pre-select items?</h4>
-            <p>Pass your initial list of values to the <code>initialValue</code> parameter.</p>
-        </div>
+      <h2>Screenshots</h2>
+      <p>The example app running on Android.</p>
+      <div class="shots">
+        <figure><img src="img/dialog_list.jpeg" width="720" height="1600" loading="lazy" alt="Dialog titled Select Animals with a Select All button and a list of checkboxes"><figcaption>Dialog, checkboxes</figcaption></figure>
+        <figure><img src="img/dialog_chip.jpeg" width="720" height="1600" loading="lazy" alt="Dialog titled Select Fruits with fruit names as chips"><figcaption>Dialog, chips</figcaption></figure>
+        <figure><img src="img/bottomsheet_list.jpeg" width="720" height="1600" loading="lazy" alt="Bottom sheet titled Select Countries with a list of checkboxes"><figcaption>Sheet, checkboxes</figcaption></figure>
+        <figure><img src="img/bottomsheet_chip.jpeg" width="720" height="1600" loading="lazy" alt="Bottom sheet titled Select Skills with skills as chips"><figcaption>Sheet, chips</figcaption></figure>
+      </div>
     </section>
 
     <section id="api">
-        <h2>API Quick Reference</h2>
-        <div class="table-container">
-            <table>
-                <thead>
-                <tr>
-                    <th>Parameter</th>
-                    <th>Beginner Explanation</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td><code>items</code></td>
-                    <td>A list of everything the user can choose from.</td>
-                </tr>
-                <tr>
-                    <td><code>onConfirm</code></td>
-                    <td>The function that runs after the user clicks "Finish".</td>
-                </tr>
-                <tr>
-                    <td><code>title</code></td>
-                    <td>The text or icon shown at the top of the selection view.</td>
-                </tr>
-                <tr>
-                    <td><code>searchable</code></td>
-                    <td>Turn this on to let users filter the list.</td>
-                </tr>
-                <tr>
-                    <td><code>showSelectAll</code></td>
-                    <td>Adds a button to select or clear everything at once.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+      <h2>Parameters</h2>
+      <p>These apply to both fields unless marked. <code>V</code> is your value type.</p>
+      <label class="sr" for="filter">Filter parameters</label>
+      <input class="filter" id="filter" type="search" placeholder="Filter, e.g. color or search" autocomplete="off">
+      <table id="params">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">What it does</th><th scope="col">Default</th></tr></thead>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Data and callbacks</th></tr>
+          <tr><td><code>items</code><small>List&lt;MultiSelectorItem&lt;V&gt;&gt;</small></td><td>Everything people can choose from.</td><td class="req">required</td></tr>
+          <tr><td><code>onConfirm</code><small>ValueChanged&lt;List&lt;V&gt;&gt;</small></td><td>Runs with the full selection when it's confirmed or a chip is removed.</td><td class="req">required</td></tr>
+          <tr><td><code>initialValue</code><small>List&lt;V&gt;</small></td><td>Values selected to begin with.</td><td>[]</td></tr>
+          <tr><td><code>onSelectionChanged</code><small>ValueChanged&lt;List&lt;V&gt;&gt;?</small></td><td>Runs when a chip is removed or <code>initialValue</code> changes. It doesn't run on confirm, so use <code>onConfirm</code> for that.</td><td></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Field</th></tr>
+          <tr><td><code>buttonText</code><small>Text?</small></td><td>Text shown in the field.</td><td></td></tr>
+          <tr><td><code>buttonIcon</code><small>Icon?</small></td><td>Icon at the end of the field.</td><td>drop-down arrow</td></tr>
+          <tr><td><code>decoration</code><small>InputDecoration?</small></td><td>Styles the field like a text field. Needed to show validation messages.</td><td></td></tr>
+          <tr><td><code>fieldShape</code><small>ShapeBorder?</small></td><td>Shape of the field and the chips below it. Use an <code>OutlinedBorder</code>, such as <code>RoundedRectangleBorder</code>.</td><td></td></tr>
+          <tr><td><code>isDense</code><small>bool</small></td><td>Uses less padding.</td><td>false</td></tr>
+          <tr><td><code>buttonBuilder</code><small>Widget Function(BuildContext)?</small></td><td>Builds your own button in place of the field.</td><td></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Dialog and sheet</th></tr>
+          <tr><td><code>title</code><small>Widget?</small></td><td>Heading at the top.</td><td></td></tr>
+          <tr><td><code>confirmText</code><small>Text?</small></td><td>Label of the confirm button.</td><td>CONFIRM (dialog), DONE (sheet)</td></tr>
+          <tr><td><code>cancelText</code><small>Text?</small></td><td>Label of the cancel button.</td><td>CANCEL</td></tr>
+          <tr><td><code>isDismissible</code><small>bool</small></td><td>Lets people close it by tapping outside.</td><td>true</td></tr>
+          <tr><td><code>backgroundColor</code><small>Color?</small></td><td>Background of the dialog or sheet.</td><td>theme</td></tr>
+          <tr><td><code>barrierColor</code><small>Color?</small></td><td>Color of the area behind it.</td><td></td></tr>
+          <tr><td><code>dialogWidth</code>, <code>dialogHeight</code><small>double?</small></td><td><span class="only">Dialog only.</span> Largest size, in logical pixels.</td><td>90% of screen</td></tr>
+          <tr><td><code>dialogShape</code><small>ShapeBorder?</small></td><td><span class="only">Dialog only.</span> Shape of the dialog. Setting it also shows items as chips.</td><td>16 px corners</td></tr>
+          <tr><td><code>dialogElevation</code><small>double</small></td><td><span class="only">Dialog only.</span> Shadow depth.</td><td>8.0</td></tr>
+          <tr><td><code>dialogPadding</code><small>EdgeInsets?</small></td><td><span class="only">Dialog only.</span> Accepted, but not applied yet.</td><td></td></tr>
+          <tr><td><code>heightFraction</code><small>double?</small></td><td><span class="only">Sheet only.</span> Share of the screen height to fill, from 0 to 1.</td><td>0.6</td></tr>
+          <tr><td><code>enableDrag</code><small>bool</small></td><td><span class="only">Sheet only.</span> Lets people drag the sheet down to close it.</td><td>true</td></tr>
+          <tr><td><code>showDragHandle</code><small>bool</small></td><td><span class="only">Sheet only.</span> Shows the handle at the top.</td><td>true</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Items</th></tr>
+          <tr><td><code>useChipsForSelection</code><small>bool</small></td><td>Shows items as chips instead of checkboxes.</td><td>false</td></tr>
+          <tr><td><code>separateSelectedItems</code><small>bool</small></td><td>Moves selected items to the top and sorts both groups by label.</td><td>false</td></tr>
+          <tr><td><code>showSelectAll</code><small>bool</small></td><td>Adds a button to select or clear everything. During a search it affects only the matches.</td><td>false</td></tr>
+          <tr><td><code>selectAllText</code><small>String?</small></td><td>Label of that button.</td><td>Select All</td></tr>
+          <tr><td><code>deselectAllText</code><small>String?</small></td><td><span class="only">Dialog only.</span> Its label once everything is selected.</td><td>Deselect All</td></tr>
+          <tr><td><code>clearAllText</code><small>String?</small></td><td><span class="only">Sheet only.</span> Its label once everything is selected.</td><td>Clear All</td></tr>
+          <tr><td><code>selectedColor</code><small>Color?</small></td><td>Color of selected items, chips and the confirm button.</td><td>theme</td></tr>
+          <tr><td><code>unselectedColor</code><small>Color?</small></td><td>Fill of unselected checkboxes or chips.</td><td>theme</td></tr>
+          <tr><td><code>checkColor</code><small>Color?</small></td><td>Color of the tick in a checkbox.</td><td>theme</td></tr>
+          <tr><td><code>colorBuilder</code><small>Color Function(V)?</small></td><td>Returns a color for each value. Takes priority over <code>selectedColor</code>.</td><td></td></tr>
+          <tr><td><code>itemsTextStyle</code>, <code>selectedItemsTextStyle</code><small>TextStyle?</small></td><td>Text styles for unselected and selected items.</td><td>theme</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Search</th></tr>
+          <tr><td><code>searchable</code><small>bool</small></td><td>Adds a search button that filters items by label.</td><td>false</td></tr>
+          <tr><td><code>searchHint</code><small>String?</small></td><td>Placeholder in the search box.</td><td>Search...</td></tr>
+          <tr><td><code>searchIcon</code>, <code>closeSearchIcon</code><small>Icon?</small></td><td>Icons for opening and closing search.</td><td></td></tr>
+          <tr><td><code>searchTextStyle</code>, <code>searchHintStyle</code><small>TextStyle?</small></td><td>Text styles in the search box.</td><td>theme</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Form</th></tr>
+          <tr><td><code>validator</code><small>String? Function(List&lt;V&gt;?)?</small></td><td>Returns an error message, or null if the selection is fine.</td><td></td></tr>
+          <tr><td><code>autovalidateMode</code><small>AutovalidateMode</small></td><td>When to validate without calling <code>Form.validate()</code>.</td><td>disabled</td></tr>
+          <tr><td><code>onSaved</code><small>void Function(List&lt;V&gt;?)?</small></td><td>Runs on <code>Form.save()</code>.</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="empty" id="no-params" hidden>No parameters match. Try a shorter word.</p>
     </section>
 
-    <footer>
-        <p>
-            Made with <i class="fas fa-heart" style="color:#ef4444"></i> by
-            <a href="https://ayushtimalsina.com.np/" target="_blank"
-               style="color:var(--primary); text-decoration:none; font-weight:700;">Ayush
-                Timalsina</a>
-            for the Flutter Community &copy; <span id="year"></span>
-        </p>
-    </footer>
+    <section id="faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>How do I select items from the start?</summary>
+        <p>Pass their values, not the items, to <code>initialValue</code>: <code>initialValue: ['Apple']</code>.</p>
+      </details>
+      <details>
+        <summary>Does it support search?</summary>
+        <p>Yes. Set <code>searchable: true</code> to add a search button. It matches any part of the label and ignores upper and lower case.</p>
+      </details>
+      <details>
+        <summary>Can each item have its own color?</summary>
+        <p>Yes. Return a color for each value from <code>colorBuilder</code>. To use one color for everything, set <code>selectedColor</code>.</p>
+      </details>
+      <details>
+        <summary>Why doesn't my validation message appear?</summary>
+        <p>The message is shown through the field's <code>decoration</code>. Add an <code>InputDecoration</code>, as in <a href="#validation">Validate in a form</a>.</p>
+      </details>
+      <details>
+        <summary>Which platforms does it run on?</summary>
+        <p>Android, iOS, web, Windows, macOS and Linux.</p>
+      </details>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <h3>2.0.0, 1 January 2027</h3>
+      <p>Moved from <code>package:flutter/material.dart</code> to <code>material_ui</code>. This is a breaking change: it needs Flutter 3.47.0 and Dart 3.13.0 or later, and your app should use <code>material_ui</code> too. Also rebuilt this site.</p>
+      <h3>1.2.0+1, 25 March 2026</h3>
+      <p>Rewrote the README and this site, with a beginner's guide and clearer parameter descriptions.</p>
+      <h3>1.2.0, 19 March 2026</h3>
+      <p>Added <code>MultiSelectorBottomSheet</code> and <code>MultiSelectorBottomSheetField</code>, with search, select all, chips and form validation.</p>
+      <p><a href="https://github.com/SoftAyush/flutter_multi_selector/blob/main/CHANGELOG.md">See every release</a></p>
+    </section>
+  </main>
 </div>
 
+<footer class="foot">
+  <div class="wrap">
+    <span>Made by <a href="https://ayushtimalsina.com.np/">Ayush Timalsina</a></span>
+    <a href="https://github.com/SoftAyush/flutter_multi_selector/issues">Report an issue</a>
+    <a href="https://github.com/SoftAyush/flutter_multi_selector/blob/main/LICENSE">License</a>
+  </div>
+</footer>
+
 <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('overlay');
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('active');
+  /* Syntax highlighting */
+  const TOKENS = /(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*')|\b(import|final|const|class|return|if|null|true|false|bool|int|double|get|operator|is|void)\b|\b([A-Z][A-Za-z]*)\b/g;
+  function paint(el, text) {
+    let html = '', at = 0;
+    for (const m of text.matchAll(TOKENS)) {
+      const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 't';
+      html += esc(text.slice(at, m.index)) + '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      at = m.index + m[0].length;
     }
+    el.innerHTML = html + esc(text.slice(at));
+  }
 
-    function toggleTheme() {
-      const body = document.body;
-      const theme = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      body.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
-      document.querySelector('#theme-btn i').className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+  /* Copy buttons */
+  async function copy(btn, text) {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; }
+    btn.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+    clearTimeout(btn.timer);
+    btn.timer = setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  }
+  document.querySelectorAll('.snip').forEach((box) => {
+    const code = box.querySelector('code');
+    if (code.id !== 'yaml') paint(code, code.textContent);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', () => copy(btn, code.textContent));
+    box.append(btn);
+  });
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => copy(btn, $(btn.dataset.copy).textContent));
+  });
+
+  /* Playground: mirrors the behavior of the Dart widgets */
+  const SKILLS = ['AWS', 'Dart', 'Docker', 'Firebase', 'Flutter', 'GraphQL', 'Kubernetes', 'Node.js', 'Python', 'React'];
+  const COLORS = { '': '#515b92', teal: '#009688', deepPurple: '#673ab7', pink: '#e91e63' };
+  const ICON = {
+    tick: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>',
+    search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/></svg>',
+    close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    small: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+    down: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>'
+  };
+  const form = $('controls'), page = $('page'), overlay = $('overlay'), phone = $('phone');
+  let picked = ['Dart', 'Flutter'], draft = new Set(picked), open = true, searching = false, query = '', error = false;
+
+  const cfg = () => ({
+    view: form.elements.view.value, items: form.elements.items.value, color: form.elements.color.value,
+    search: form.elements.search.checked, all: form.elements.all.checked,
+    first: form.elements.first.checked, required: form.elements.required.checked
+  });
+
+  function renderCode() {
+    const c = cfg();
+    const lines = [
+      (c.view === 'sheet' ? 'MultiSelectorBottomSheetField' : 'MultiSelectorDialogField') + '<String>(',
+      '  items: skills,',
+      "  title: const Text('Select skills'),",
+      "  buttonText: const Text('Select skills'),",
+      '  decoration: const InputDecoration(',
+      "    labelText: 'Skills',",
+      '    border: OutlineInputBorder(),',
+      '  ),',
+      "  initialValue: const ['Dart', 'Flutter'],"
+    ];
+    if (c.view === 'sheet') lines.push('  heightFraction: 0.8,');
+    if (c.items === 'chips') lines.push('  useChipsForSelection: true,');
+    else lines.push('  unselectedColor: Colors.transparent,');
+    if (c.search) lines.push('  searchable: true,');
+    if (c.all) lines.push('  showSelectAll: true,');
+    if (c.first) lines.push('  separateSelectedItems: true,');
+    if (c.color) lines.push('  selectedColor: Colors.' + c.color + ',');
+    if (c.required) lines.push(
+      '  validator: (values) {',
+      '    if (values == null || values.isEmpty) {',
+      "      return 'Select at least one skill';",
+      '    }',
+      '    return null;',
+      '  },');
+    lines.push('  onConfirm: (values) {', '    setState(() => _skills = values);', '  },', ')');
+    paint($('gen'), lines.join('\n'));
+  }
+
+  function renderLog(called) {
+    $('log').innerHTML = (called ? 'onConfirm was called with ' : 'Selected: ') + '<b>[' + picked.join(', ') + ']</b>';
+  }
+
+  function renderPage() {
+    page.innerHTML =
+      '<button type="button" class="field' + (error ? ' err' : '') + '" data-act="open"><span class="lab">Skills</span>Select skills' + ICON.down + '</button>' +
+      (error ? '<p class="msg">Select at least one skill</p>' : '') +
+      '<div class="tags">' + picked.map((p) => '<span class="tag">' + p + '<button type="button" data-remove="' + p + '" aria-label="Remove ' + p + '">' + ICON.small + '</button></span>').join('') + '</div>';
+    page.inert = open;
+  }
+
+  function visible() {
+    const list = SKILLS.filter((s) => s.toLowerCase().includes(query.toLowerCase()));
+    return cfg().first ? [...list.filter((s) => draft.has(s)), ...list.filter((s) => !draft.has(s))] : list;
+  }
+  const allPicked = () => {
+    const pool = searching ? visible() : SKILLS;
+    return pool.length > 0 && pool.every((s) => draft.has(s));
+  };
+
+  function renderItems() {
+    const c = cfg(), box = overlay.querySelector('.p-items');
+    const focus = document.activeElement && document.activeElement.dataset.item;
+    const list = visible();
+    box.innerHTML = list.length ? list.map((s) =>
+      '<button type="button" role="checkbox" class="' + (c.items === 'list' ? 'row' : 'chip') + '" data-item="' + s + '" aria-checked="' + draft.has(s) + '">' +
+      (c.items === 'list' ? '<i>' + ICON.tick + '</i>' : ICON.tick) + s + '</button>').join('') : '<p class="none">No items found</p>';
+    if (focus) { const el = box.querySelector('[data-item="' + focus + '"]'); if (el) el.focus({ preventScroll: true }); }
+    const all = overlay.querySelector('.p-all');
+    if (all) {
+      const on = allPicked();
+      all.textContent = on ? (c.view === 'sheet' ? 'Clear All' : 'Deselect All') : 'Select All';
+      all.classList.toggle('clear', on);
     }
+  }
 
-    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.body.setAttribute('data-theme', savedTheme);
-    document.querySelector('#theme-btn i').className = savedTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+  function renderOverlay() {
+    const c = cfg();
+    if (!open) { overlay.innerHTML = ''; return; }
+    overlay.innerHTML =
+      '<div class="scrim ' + c.view + '"><div class="panel">' +
+      (c.view === 'sheet' ? '<div class="grip"></div>' : '') +
+      '<div class="p-head">Select skills' + (c.search ? '<button type="button" data-act="search" aria-label="' + (searching ? 'Close search' : 'Search') + '">' + (searching ? ICON.close : ICON.search) + '</button>' : '') + '</div>' +
+      (searching ? '<div class="p-search"><input type="text" placeholder="Search..." aria-label="Search skills"></div>' : '') +
+      (c.all ? '<button type="button" class="p-all" data-act="all"></button>' : '') +
+      '<div class="p-items ' + c.items + '"></div>' +
+      '<div class="p-foot"><button type="button" class="no" data-act="cancel">CANCEL</button><button type="button" class="yes" data-act="confirm">' + (c.view === 'sheet' ? 'DONE' : 'CONFIRM') + '</button></div>' +
+      '</div></div>';
+    const input = overlay.querySelector('.p-search input');
+    if (input) input.value = query;
+    renderItems();
+  }
 
-    async function fetchVersion() {
-      try {
-        const res = await fetch('https://pub.dev/api/packages/flutter_multi_selector');
-        const data = await res.json();
-        const v = data.latest.version;
-        document.querySelectorAll('#version-badge').forEach(el => el.textContent = 'v' + v);
-      } catch (e) {}
+  function show(next) {
+    open = next; searching = false; query = '';
+    if (next) draft = new Set(picked);
+    renderPage(); renderOverlay();
+  }
+  const check = () => { error = cfg().required && picked.length === 0; };
+
+  phone.addEventListener('click', (e) => {
+    if (e.target.classList.contains('scrim')) { show(false); return; }
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.item) {
+      const s = btn.dataset.item;
+      draft.has(s) ? draft.delete(s) : draft.add(s);
+      renderItems();
+      return;
     }
-    fetchVersion();
+    if (btn.dataset.remove) {
+      picked = picked.filter((p) => p !== btn.dataset.remove);
+      check(); renderPage(); renderLog(true);
+      page.querySelector('.field').focus({ preventScroll: true });
+      return;
+    }
+    switch (btn.dataset.act) {
+      case 'open':
+        show(true);
+        overlay.querySelector('.p-foot .yes').focus({ preventScroll: true });
+        break;
+      case 'search':
+        searching = !searching; query = ''; renderOverlay();
+        (overlay.querySelector('.p-search input') || overlay.querySelector('[data-act="search"]')).focus({ preventScroll: true });
+        break;
+      case 'all': {
+        const on = allPicked();
+        (searching ? visible() : SKILLS).forEach((s) => on ? draft.delete(s) : draft.add(s));
+        renderItems();
+        break;
+      }
+      case 'confirm':
+        picked = [...draft]; check(); show(false); renderLog(true);
+        page.querySelector('.field').focus({ preventScroll: true });
+        break;
+      case 'cancel':
+        show(false);
+        page.querySelector('.field').focus({ preventScroll: true });
+        break;
+    }
+  });
+  phone.addEventListener('input', (e) => { query = e.target.value; renderItems(); });
+  phone.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open) { show(false); page.querySelector('.field').focus({ preventScroll: true }); }
+  });
 
-    document.querySelectorAll('.sidebar a').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const targetId = link.getAttribute('href');
-        document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
-        if (window.innerWidth <= 1024) toggleSidebar();
-        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
-        link.classList.add('active');
-      });
-    });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('change', (e) => {
+    phone.style.setProperty('--pick', COLORS[cfg().color]);
+    renderCode();
+    if (e.target.name === 'required') {
+      // Show the field itself, since that's where the rule applies.
+      check(); show(false);
+    } else {
+      if (!open) show(true);
+      if (!cfg().search) { searching = false; query = ''; }
+      renderOverlay();
+    }
+  });
+  form.reset();
+  renderCode(); renderLog(false); show(true);
+
+  /* Parameter filter */
+  $('filter').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    let any = false;
+    for (const body of $('params').tBodies) {
+      let hits = 0;
+      for (const row of body.rows) {
+        if (row.cells.length === 1) continue;
+        row.hidden = !row.textContent.toLowerCase().includes(q);
+        if (!row.hidden) hits++;
+      }
+      body.hidden = hits === 0;
+      any = any || hits > 0;
+    }
+    $('no-params').hidden = any;
+  });
+
+  /* Theme */
+  $('theme-btn').addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+
+  /* Table of contents */
+  const toc = $('toc'), menu = $('menu-btn');
+  const setMenu = (on) => { toc.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); };
+  menu.addEventListener('click', () => setMenu(!toc.classList.contains('open')));
+  toc.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toc.classList.contains('open')) { setMenu(false); menu.focus(); } });
+  const links = [...toc.querySelectorAll('a')];
+  const targets = links.map((a) => document.querySelector(a.hash));
+  let queued = false;
+  function spy() {
+    queued = false;
+    let now = -1;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top < 160) now = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = links.length - 1;
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+  spy();
+
+  /* Latest published version */
+  fetch('https://pub.dev/api/packages/flutter_multi_selector')
+    .then((r) => r.json())
+    .then((d) => {
+      const v = d.latest.version;
+      if (!/^[\w.+-]+$/.test(v)) return;
+      $('version').textContent = v;
+      $('yaml').textContent = 'dependencies:\n  flutter_multi_selector: ^' + v;
+    })
+    .catch(() => {});
+})();
 </script>
 </body>
 </html>

@@ -14,3 +14,35 @@ test/
 .dart_tool/
 build/
 pubspec.lock
+
+# This file replaces the root .gitignore when publishing, so the rules
+# that matter for the published package are repeated here.
+
+# Secrets: never publish these
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+
+# Local tools and settings
+.claude/
+.history
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+acli.exe
+
+# Generated output, logs and dumps
+coverage/
+**/doc/api/
+*.log
+hs_err_pid*
+*.dmp
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp

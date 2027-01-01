@@ -23,9 +23,11 @@ Add the package to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  flutter_multi_selector: ^1.2.0+1
+  flutter_multi_selector: ^2.0.0
 ```
 Then run `flutter pub get` in your terminal.
+
+Version 2 needs Flutter 3.47.0 or later and an app that uses [`material_ui`](https://pub.dev/packages/material_ui). If your app still uses `package:flutter/material.dart`, use `^1.2.0+1` or follow the [migration steps](https://github.com/SoftAyush/flutter_multi_selector/blob/main/CHANGELOG.md).
 
 ### 2. Prepare Your Data
 The package uses `MultiSelectorItem` to represent each option. It needs a **Value** (what your code uses) and a **Label** (what the user sees).

@@ -1,7 +1,7 @@
 /// Controller for managing multi-selection state.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_multi_selector/Utils/multi_selector_item.dart';
 
@@ -22,10 +22,9 @@ class MultiSelectorController<T> extends ChangeNotifier {
   MultiSelectorController({
     required List<MultiSelectorItem<T>> items,
     required List<T> initialSelectedValues,
-    bool separateSelectedItems = false,
+    this._separateSelectedItems = false,
   }) : _allItems = items,
-       _selectedValues = Set<T>.from(initialSelectedValues),
-       _separateSelectedItems = separateSelectedItems {
+       _selectedValues = Set<T>.from(initialSelectedValues) {
     _updateFilteredItems();
   }
 

@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_multi_selector/DialogBox/multi_selector_dialog.dart';
 import 'package:flutter_multi_selector/Utils/multi_selector_item.dart';
 
