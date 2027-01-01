@@ -140,7 +140,7 @@ MultiSelectorDialogField<String>(
 
 ## 🤝 Contributing & Feedback
 
-We love contributions! If you have a feature request or found a bug, please let us know:
+We love contributions! If you have a feature request or have found a bug, please let us know:
 - **Issues**: [GitHub Issues](https://github.com/SoftAyush/flutter_multi_selector/issues)
 - **PRs**: [GitHub Pull Requests](https://github.com/SoftAyush/flutter_multi_selector/pulls)
 
