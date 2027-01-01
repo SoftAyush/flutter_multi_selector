@@ -491,7 +491,7 @@ MultiSelectorDialogField&lt;User&gt;(
   },
   onConfirm: (values) => print(values),
 )</code></pre></div>
-      <p class="note">Set a <code>decoration</code> when you validate. The error message is shown through it. Without one, the field turns red but the message isn't displayed.</p>
+      <p class="note">The error message appears below the field, with or without a <code>decoration</code>.</p>
     </section>
 
     <section id="styling">
@@ -508,7 +508,15 @@ MultiSelectorDialogField&lt;User&gt;(
   ),
   onConfirm: (values) => print(values),
 )</code></pre></div>
-      <p>To replace the field's button entirely, pass a <code>buttonBuilder</code>.</p>
+      <p>To replace the field's button entirely, pass a <code>buttonBuilder</code>. Tapping a plain widget opens the selector for you. If you return a real button, call <code>open</code> from it:</p>
+      <div class="snip"><pre><code>MultiSelectorDialogField&lt;String&gt;(
+  items: items,
+  buttonBuilder: (context) =&gt; FilledButton(
+    onPressed: () =&gt; MultiSelectorDialogField.open(context),
+    child: const Text('Choose fruits'),
+  ),
+  onConfirm: (values) =&gt; print(values),
+)</code></pre></div>
     </section>
 
     <section id="showcase">
@@ -534,16 +542,16 @@ MultiSelectorDialogField&lt;User&gt;(
           <tr><td><code>items</code><small>List&lt;MultiSelectorItem&lt;V&gt;&gt;</small></td><td>Everything people can choose from.</td><td class="req">required</td></tr>
           <tr><td><code>onConfirm</code><small>ValueChanged&lt;List&lt;V&gt;&gt;</small></td><td>Runs with the full selection when it's confirmed or a chip is removed.</td><td class="req">required</td></tr>
           <tr><td><code>initialValue</code><small>List&lt;V&gt;</small></td><td>Values selected to begin with.</td><td>[]</td></tr>
-          <tr><td><code>onSelectionChanged</code><small>ValueChanged&lt;List&lt;V&gt;&gt;?</small></td><td>Runs when a chip is removed or <code>initialValue</code> changes. It doesn't run on confirm, so use <code>onConfirm</code> for that.</td><td></td></tr>
+          <tr><td><code>onSelectionChanged</code><small>ValueChanged&lt;List&lt;V&gt;&gt;?</small></td><td>Runs when a different selection is confirmed, a chip is removed, or <code>initialValue</code> changes the selection.</td><td></td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" colspan="3">Field</th></tr>
           <tr><td><code>buttonText</code><small>Text?</small></td><td>Text shown in the field.</td><td></td></tr>
           <tr><td><code>buttonIcon</code><small>Icon?</small></td><td>Icon at the end of the field.</td><td>drop-down arrow</td></tr>
-          <tr><td><code>decoration</code><small>InputDecoration?</small></td><td>Styles the field like a text field. Needed to show validation messages.</td><td></td></tr>
-          <tr><td><code>fieldShape</code><small>ShapeBorder?</small></td><td>Shape of the field and the chips below it. Use an <code>OutlinedBorder</code>, such as <code>RoundedRectangleBorder</code>.</td><td></td></tr>
+          <tr><td><code>decoration</code><small>InputDecoration?</small></td><td>Styles the field like a text field.</td><td></td></tr>
+          <tr><td><code>fieldShape</code><small>ShapeBorder?</small></td><td>Shape of the field. The chips below it use it too if it's an <code>OutlinedBorder</code>, such as <code>RoundedRectangleBorder</code>.</td><td></td></tr>
           <tr><td><code>isDense</code><small>bool</small></td><td>Uses less padding.</td><td>false</td></tr>
-          <tr><td><code>buttonBuilder</code><small>Widget Function(BuildContext)?</small></td><td>Builds your own button in place of the field.</td><td></td></tr>
+          <tr><td><code>buttonBuilder</code><small>Widget Function(BuildContext)?</small></td><td>Builds your own button in place of the field. See <a href="#styling">Match your app</a>.</td><td></td></tr>
         </tbody>
         <tbody>
           <tr><th scope="rowgroup" colspan="3">Dialog and sheet</th></tr>
@@ -554,9 +562,9 @@ MultiSelectorDialogField&lt;User&gt;(
           <tr><td><code>backgroundColor</code><small>Color?</small></td><td>Background of the dialog or sheet.</td><td>theme</td></tr>
           <tr><td><code>barrierColor</code><small>Color?</small></td><td>Color of the area behind it.</td><td></td></tr>
           <tr><td><code>dialogWidth</code>, <code>dialogHeight</code><small>double?</small></td><td><span class="only">Dialog only.</span> Largest size, in logical pixels.</td><td>90% of screen</td></tr>
-          <tr><td><code>dialogShape</code><small>ShapeBorder?</small></td><td><span class="only">Dialog only.</span> Shape of the dialog. Setting it also shows items as chips.</td><td>16 px corners</td></tr>
+          <tr><td><code>dialogShape</code><small>ShapeBorder?</small></td><td><span class="only">Dialog only.</span> Shape of the dialog.</td><td>16 px corners</td></tr>
           <tr><td><code>dialogElevation</code><small>double</small></td><td><span class="only">Dialog only.</span> Shadow depth.</td><td>8.0</td></tr>
-          <tr><td><code>dialogPadding</code><small>EdgeInsets?</small></td><td><span class="only">Dialog only.</span> Accepted, but not applied yet.</td><td></td></tr>
+          <tr><td><code>dialogPadding</code><small>EdgeInsets?</small></td><td><span class="only">Dialog only.</span> Padding around the dialog's content.</td><td>16 px top, 8 px sides</td></tr>
           <tr><td><code>heightFraction</code><small>double?</small></td><td><span class="only">Sheet only.</span> Share of the screen height to fill, from 0 to 1.</td><td>0.6</td></tr>
           <tr><td><code>enableDrag</code><small>bool</small></td><td><span class="only">Sheet only.</span> Lets people drag the sheet down to close it.</td><td>true</td></tr>
           <tr><td><code>showDragHandle</code><small>bool</small></td><td><span class="only">Sheet only.</span> Shows the handle at the top.</td><td>true</td></tr>
@@ -608,7 +616,7 @@ MultiSelectorDialogField&lt;User&gt;(
       </details>
       <details>
         <summary>Why doesn't my validation message appear?</summary>
-        <p>The message is shown through the field's <code>decoration</code>. Add an <code>InputDecoration</code>, as in <a href="#validation">Validate in a form</a>.</p>
+        <p>The field needs a <code>validator</code> that returns a message, and something has to run it: <code>Form.validate()</code>, an <code>autovalidateMode</code>, or confirming a selection. See <a href="#validation">Validate in a form</a>.</p>
       </details>
       <details>
         <summary>Which platforms does it run on?</summary>
@@ -619,7 +627,7 @@ MultiSelectorDialogField&lt;User&gt;(
     <section id="changelog">
       <h2>Changelog</h2>
       <h3>2.0.0, 1 January 2027</h3>
-      <p>Moved from <code>package:flutter/material.dart</code> to <code>material_ui</code>. This is a breaking change: it needs Flutter 3.47.0 and Dart 3.13.0 or later, and your app should use <code>material_ui</code> too. Also rebuilt this site.</p>
+      <p>Moved from <code>package:flutter/material.dart</code> to <code>material_ui</code>. This is a breaking change: it needs Flutter 3.47.0 and Dart 3.13.0 or later, and your app should use <code>material_ui</code> too. Also fixes form reset, <code>buttonBuilder</code>, <code>initialValue</code> updates, validation messages and the keyboard covering the bottom sheet, and rebuilds this site.</p>
       <h3>1.2.0+1, 25 March 2026</h3>
       <p>Rewrote the README and this site, with a beginner's guide and clearer parameter descriptions.</p>
       <h3>1.2.0, 19 March 2026</h3>

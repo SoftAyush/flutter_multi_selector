@@ -6,7 +6,7 @@
 /// MultiSelectorItem('value1', 'Label 1')
 ///
 /// // Named constructor (more explicit)
-/// MultiSelectorItem(value: 'value1', label: 'Label 1')
+/// MultiSelectorItem.named(value: 'value1', label: 'Label 1')
 /// ```
 class MultiSelectorItem<T> {
   final T value;

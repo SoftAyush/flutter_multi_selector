@@ -31,8 +31,6 @@ class MultiSelectorDialogField<V> extends FormField<List<V>> {
   /// Callback when selection is confirmed
   final ValueChanged<List<V>> onConfirm;
 
-  /// The list of selected values before interaction
-
   /// Title widget for the dialog
   final Widget? title;
 
@@ -76,6 +74,16 @@ class MultiSelectorDialogField<V> extends FormField<List<V>> {
   final ShapeBorder? fieldShape;
 
   /// Custom builder for the field button
+  ///
+  /// Tapping the returned widget opens the dialog. If it handles taps itself,
+  /// such as a [FilledButton], call [MultiSelectorDialogField.open] from its
+  /// callback:
+  /// ```dart
+  /// buttonBuilder: (context) => FilledButton(
+  ///   onPressed: () => MultiSelectorDialogField.open(context),
+  ///   child: const Text('Choose'),
+  /// )
+  /// ```
   final Widget Function(BuildContext context)? buttonBuilder;
 
   /// Whether to show select all button
@@ -126,10 +134,13 @@ class MultiSelectorDialogField<V> extends FormField<List<V>> {
   /// Elevation of the dialog
   final double dialogElevation;
 
-  /// Padding for the dialog
+  /// Padding around the dialog content
   final EdgeInsets? dialogPadding;
 
   /// Callback when selection changes
+  ///
+  /// Runs when a different selection is confirmed, when a chip is removed, and
+  /// when [initialValue] changes the selection.
   final ValueChanged<List<V>>? onSelectionChanged;
 
   /// Whether to use chips instead of checkboxes
@@ -194,7 +205,6 @@ class MultiSelectorDialogField<V> extends FormField<List<V>> {
              buttonIcon: buttonIcon,
              decoration: decoration,
              isDense: isDense,
-             initialValue: initialValue,
              selectedColor: selectedColor,
              searchable: searchable,
              confirmText: confirmText,
@@ -228,6 +238,48 @@ class MultiSelectorDialogField<V> extends FormField<List<V>> {
            );
          },
        );
+
+  /// Opens the dialog of the field that contains [context].
+  ///
+  /// Use it in [buttonBuilder] with the context passed to the builder.
+  static void open(BuildContext context) {
+    final field =
+        context.findAncestorStateOfType<_MultiSelectorDialogFieldViewState>();
+    assert(
+      field != null,
+      'MultiSelectorDialogField.open() must be called with the context passed '
+      'to buttonBuilder.',
+    );
+    field?._showDialog();
+  }
+
+  @override
+  FormFieldState<List<V>> createState() => _MultiSelectorDialogFieldState<V>();
+}
+
+/// Keeps the form value in sync with [MultiSelectorDialogField.initialValue].
+class _MultiSelectorDialogFieldState<V> extends FormFieldState<List<V>> {
+  @override
+  void didUpdateWidget(MultiSelectorDialogField<V> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final newValue = widget.initialValue ?? <V>[];
+    if (listEquals(oldWidget.initialValue, newValue) ||
+        listEquals(value, newValue)) {
+      return;
+    }
+
+    // didChange() calls setState, which isn't allowed while rebuilding.
+    setValue(List<V>.from(newValue));
+
+    // Wait for the frame to finish so the callback can safely call setState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      (widget as MultiSelectorDialogField<V>).onSelectionChanged?.call(
+        List<V>.from(newValue),
+      );
+    });
+  }
 }
 
 /// The private view class for [MultiSelectorDialogField]
@@ -235,7 +287,6 @@ class _MultiSelectorDialogFieldView<V> extends StatefulWidget {
   final FormFieldState<List<V>> state;
   final List<MultiSelectorItem<V>> items;
   final ValueChanged<List<V>> onConfirm;
-  final List<V> initialValue;
   final Widget? title;
   final Text? buttonText;
   final Icon? buttonIcon;
@@ -276,7 +327,6 @@ class _MultiSelectorDialogFieldView<V> extends StatefulWidget {
     required this.state,
     required this.items,
     required this.onConfirm,
-    this.initialValue = const [],
     this.title,
     this.buttonText,
     this.buttonIcon,
@@ -321,37 +371,13 @@ class _MultiSelectorDialogFieldView<V> extends StatefulWidget {
 
 class _MultiSelectorDialogFieldViewState<V>
     extends State<_MultiSelectorDialogFieldView<V>> {
-  late List<V> _selectedItems;
-  bool _hasInteracted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedItems = List<V>.from(
-      widget.initialValue.isNotEmpty
-          ? widget.initialValue
-          : widget.state.value ?? [],
-    );
-  }
-
-  @override
-  void didUpdateWidget(_MultiSelectorDialogFieldView<V> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (!_listEquals(oldWidget.initialValue, widget.initialValue)) {
-      _updateSelectedItems(List<V>.from(widget.initialValue));
-    }
-  }
-
-  bool _listEquals(List<V>? a, List<V>? b) {
-    return listEquals(a, b);
-  }
+  /// The form field holds the selection, so Form.reset() also updates the chips.
+  List<V> get _selectedItems => widget.state.value ?? <V>[];
 
   void _updateSelectedItems(List<V> newItems) {
-    if (_listEquals(_selectedItems, newItems)) return;
-    setState(() => _selectedItems = List<V>.from(newItems));
-    widget.state.didChange(_selectedItems);
-    widget.onSelectionChanged?.call(_selectedItems);
+    final changed = !listEquals(_selectedItems, newItems);
+    widget.state.didChange(newItems);
+    if (changed) widget.onSelectionChanged?.call(newItems);
   }
 
   void _handleItemSelection(MultiSelectorItem<V> item, bool checked) {
@@ -377,6 +403,9 @@ class _MultiSelectorDialogFieldViewState<V>
 
     if (validItems.isEmpty) return const SizedBox.shrink();
 
+    // Chips only accept an OutlinedBorder, so other shapes use the default.
+    final fieldShape = widget.fieldShape;
+
     return Padding(
       padding: const EdgeInsets.only(top: 4.0),
       child: Wrap(
@@ -401,10 +430,11 @@ class _MultiSelectorDialogFieldViewState<V>
                 deleteIcon: Icon(Icons.close, size: 16, color: color),
                 onDeleted: () => _handleItemSelection(item, false),
                 shape:
-                    widget.fieldShape as OutlinedBorder? ??
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
+                    fieldShape is OutlinedBorder
+                        ? fieldShape
+                        : RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                 visualDensity: VisualDensity.compact,
               );
             }).toList(),
@@ -415,19 +445,21 @@ class _MultiSelectorDialogFieldViewState<V>
   Widget _buildFieldButton(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Check if validation was triggered (form.validate() was called)
-    // This happens when hasError is true but we haven't validated yet
-    // Determine if error should be shown based on AutovalidateMode
     final shouldShowError = widget.state.hasError;
     final isDense = widget.isDense;
 
     if (widget.buttonBuilder != null) {
-      return widget.buttonBuilder!(context);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _showDialog,
+        // The Builder's context sits below this state, so open() can find it.
+        child: Builder(builder: widget.buttonBuilder!),
+      );
     }
 
     if (widget.decoration != null) {
       return GestureDetector(
-        onTap: () => _showDialog(context),
+        onTap: _showDialog,
         child: InputDecorator(
           decoration: widget.decoration!.copyWith(
             errorText: shouldShowError ? widget.state.errorText : null,
@@ -446,7 +478,7 @@ class _MultiSelectorDialogFieldViewState<V>
               widget.buttonText?.data == null ||
               widget.buttonText!.data!.isEmpty,
           child: InkWell(
-            onTap: () => _showDialog(context),
+            onTap: _showDialog,
             child:
                 shouldShowError && widget.buttonText != null
                     ? DefaultTextStyle(
@@ -497,52 +529,79 @@ class _MultiSelectorDialogFieldViewState<V>
       child: InkWell(
         borderRadius:
             widget.fieldShape == null ? BorderRadius.circular(8) : null,
-        onTap: () => _showDialog(context),
+        onTap: _showDialog,
         child: Container(
           padding:
               isDense
                   ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
                   : const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              shouldShowError && widget.buttonText != null
-                  ? DefaultTextStyle(
-                    style: (theme.textTheme.bodyMedium)!.copyWith(
-                      color: theme.colorScheme.error,
+          // Fill the available width, or fit the content if it's unbounded.
+          child: ConstraintsTransformBox(
+            constraintsTransform:
+                (c) => c.hasBoundedWidth ? c.tighten(width: c.maxWidth) : c,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child:
+                      shouldShowError && widget.buttonText != null
+                          ? DefaultTextStyle(
+                            style: (theme.textTheme.bodyMedium)!.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                            child: widget.buttonText!,
+                          )
+                          : widget.buttonText ??
+                              Text(
+                                'Select',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color:
+                                      shouldShowError
+                                          ? theme.colorScheme.error
+                                          : null,
+                                ),
+                              ),
+                ),
+                widget.buttonIcon ??
+                    Icon(
+                      Icons.arrow_drop_down,
+                      color:
+                          shouldShowError
+                              ? theme.colorScheme.error
+                              : theme.iconTheme.color,
+                      size: isDense ? 20 : 24,
                     ),
-                    child: widget.buttonText!,
-                  )
-                  : widget.buttonText ??
-                      Text(
-                        'Select',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color:
-                              shouldShowError ? theme.colorScheme.error : null,
-                        ),
-                      ),
-              widget.buttonIcon ??
-                  Icon(
-                    Icons.arrow_drop_down,
-                    color:
-                        shouldShowError
-                            ? theme.colorScheme.error
-                            : theme.iconTheme.color,
-                    size: isDense ? 20 : 24,
-                  ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _showDialog(BuildContext ctx) async {
-    if (!_hasInteracted) {
-      setState(() {
-        _hasInteracted = true;
-      });
+  /// Builds the validation message when no [InputDecorator] shows it.
+  Widget _buildErrorText(BuildContext context) {
+    final errorText = widget.state.errorText;
+    final shownByDecoration =
+        widget.decoration != null && widget.buttonBuilder == null;
+    if (shownByDecoration || errorText == null || errorText.isEmpty) {
+      return const SizedBox.shrink();
     }
+
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 12, top: 4),
+      child: Text(
+        errorText,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.error,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showDialog() async {
     await showDialog(
       barrierColor: widget.barrierColor ?? Colors.black54,
       barrierDismissible: widget.isDismissible,
@@ -587,14 +646,9 @@ class _MultiSelectorDialogFieldViewState<V>
           separateSelectedItems: widget.separateSelectedItems,
           useChipsForSelection: widget.useChipsForSelection,
           onConfirm: (selected) {
-            setState(() {
-              _selectedItems = selected;
-            });
-            widget.state.didChange(_selectedItems);
-            widget.onConfirm(_selectedItems);
-            if (_hasInteracted) {
-              widget.state.validate();
-            }
+            _updateSelectedItems(selected);
+            widget.onConfirm(selected);
+            widget.state.validate();
           },
         );
       },
@@ -606,7 +660,11 @@ class _MultiSelectorDialogFieldViewState<V>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: [_buildFieldButton(context), _buildChips()],
+      children: [
+        _buildFieldButton(context),
+        _buildErrorText(context),
+        _buildChips(),
+      ],
     );
   }
 }

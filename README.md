@@ -118,6 +118,7 @@ MultiSelectorDialogField<String>(
     borderRadius: BorderRadius.circular(15),
     side: const BorderSide(color: Colors.deepPurple, width: 2),
   ),
+  onConfirm: (values) => print("Confirmed: $values"),
 )
 ```
 

@@ -4,6 +4,25 @@
 - **Moved to `material_ui`**: The package now uses [`material_ui`](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`, which is deprecated as of Flutter 3.50
 - **Higher minimum versions**: Now requires Flutter 3.47.0 and Dart 3.13.0 or later
 - **`decoration` type**: `InputDecoration` now comes from `material_ui`, so one created from `package:flutter/material.dart` is no longer accepted
+- **`dialogShape` no longer shows items as chips**: It now only sets the dialog's shape. Set `useChipsForSelection: true` if you want chips
+
+### ✨ Features
+- **`open(context)`**: `MultiSelectorDialogField.open` and `MultiSelectorBottomSheetField.open` open the selector from a button returned by `buttonBuilder`
+
+### 🐛 Fixes
+- **`initialValue`**: Changing it from the parent no longer throws "setState() or markNeedsBuild() called during build"
+- **`buttonBuilder`**: Tapping your custom widget now opens the selector
+- **`Form.reset()`**: Now also updates the chips below the field
+- **Keyboard**: The bottom sheet moves above the keyboard, so its buttons stay visible while searching
+- **Short screens**: The dialog and bottom sheet no longer overflow while searching in landscape. The controls above the list scroll when space is tight
+- **`fieldShape`**: Shapes that aren't an `OutlinedBorder`, such as `Border.all()`, no longer crash the field. The chips keep their default shape
+- **Long labels**: A long `buttonText` now wraps, and the dialog's buttons stack when their labels don't fit side by side
+- **Validation messages**: Now appear below the field when it has no `decoration` or uses `buttonBuilder`
+- **`onSelectionChanged`**: Now also runs when a different selection is confirmed
+- **`dialogPadding`**: Is now applied to the dialog
+- **README**: The custom styling example now includes the required `onConfirm`
+- **API docs**: The `MultiSelectorItem` example now uses `MultiSelectorItem.named(...)` for named parameters
+- **Example app**: Updated the outdated smoke test
 
 ### 💎 Documentation
 - **New documentation site**: Rebuilt [`documentation`](https://softayush.github.io/flutter_multi_selector) with a live demo, a searchable list of every parameter, copy buttons, and light and dark themes
@@ -14,7 +33,9 @@
 - Move your app to `material_ui`:
   1. Run `flutter pub add material_ui`
   2. Run `dart fix --apply --code=migrate_design_widgets`, or replace `package:flutter/material.dart` with `package:material_ui/material_ui.dart` yourself
-- The names and behavior of this package's widgets and parameters have not changed
+- If you set `dialogShape` and want to keep showing items as chips, add `useChipsForSelection: true`
+- If you wrapped `MultiSelectorBottomSheet` in your own padding for the keyboard, remove it
+- If you already update your state in both `onConfirm` and `onSelectionChanged`, note that both now run on confirm
 - Not ready to move your app? Stay on `^1.2.0+1`. In an app that still uses `package:flutter/material.dart`, version 2 ignores your theme and can fail with "No MaterialLocalizations found". See [Flutter's migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#using-migrated-dependencies-in-an-unmigrated-app)
 
 ---

@@ -1,6 +1,8 @@
 /// Multi-selection bottom sheet implementation.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_multi_selector/Controllers/multi_selector_controller.dart';
@@ -430,7 +432,8 @@ class _MultiSelectorBottomSheetState<T>
   /// Builds the empty state widget.
   Widget _buildEmptyState(ThemeData theme) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -514,6 +517,31 @@ class _MultiSelectorBottomSheetState<T>
     );
   }
 
+  /// Lays out the controls above the [content].
+  ///
+  /// The controls scroll if there isn't room for them, such as in landscape
+  /// with the keyboard open, so at least one row of the content stays visible.
+  Widget _buildBody({required List<Widget> controls, required Widget content}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(0, constraints.maxHeight - 48),
+              ),
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(children: controls),
+              ),
+            ),
+            Expanded(child: content),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -523,30 +551,40 @@ class _MultiSelectorBottomSheetState<T>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        return Container(
-          height: MediaQuery.of(context).size.height * fraction,
-          decoration: BoxDecoration(
-            color:
-                widget.backgroundColor ??
-                theme.bottomSheetTheme.backgroundColor ??
-                theme.colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        // Lift the sheet above the keyboard so the buttons stay reachable.
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: Column(
-            children: [
-              _buildDragHandle(theme),
-              _buildHeader(theme),
-              if (_controller.isSearching) _buildSearchField(theme),
-              _buildSelectAllButton(theme),
-              const Divider(height: 1),
-              Expanded(
-                child:
-                    isChipStyle
-                        ? _buildChipContent(theme)
-                        : _buildListContent(theme),
-              ),
-              _buildActionButtons(theme),
-            ],
+          child: Container(
+            height: MediaQuery.of(context).size.height * fraction,
+            decoration: BoxDecoration(
+              color:
+                  widget.backgroundColor ??
+                  theme.bottomSheetTheme.backgroundColor ??
+                  theme.colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: _buildBody(
+                    controls: [
+                      _buildDragHandle(theme),
+                      _buildHeader(theme),
+                      if (_controller.isSearching) _buildSearchField(theme),
+                      _buildSelectAllButton(theme),
+                      const Divider(height: 1),
+                    ],
+                    content:
+                        isChipStyle
+                            ? _buildChipContent(theme)
+                            : _buildListContent(theme),
+                  ),
+                ),
+                _buildActionButtons(theme),
+              ],
+            ),
           ),
         );
       },

@@ -1,6 +1,8 @@
 /// Multi-selection dialog implementation.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_multi_selector/Controllers/multi_selector_controller.dart';
@@ -117,7 +119,7 @@ class MultiSelectorDialog<T> extends StatefulWidget {
   /// Custom shape for the dialog
   final ShapeBorder? shape;
 
-  /// Padding around the dialog content
+  /// Padding around the dialog content (defaults to 16 on top, 8 on each side)
   final EdgeInsets? contentPadding;
 
   /// Whether to show Select All/Deselect All button (defaults to false)
@@ -185,6 +187,7 @@ class _MultiSelectorDialogState<T> extends State<MultiSelectorDialog<T>> {
   late MultiSelectorController<T> _controller;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  double? _bodyHeight;
 
   @override
   void initState() {
@@ -479,8 +482,12 @@ class _MultiSelectorDialogState<T> extends State<MultiSelectorDialog<T>> {
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // Stacks the buttons if their labels don't fit side by side.
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: 8,
+        overflowSpacing: 4,
         children: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(widget.initialValue),
@@ -496,7 +503,6 @@ class _MultiSelectorDialogState<T> extends State<MultiSelectorDialog<T>> {
               child: widget.cancelText ?? const Text("CANCEL"),
             ),
           ),
-          const SizedBox(width: 8),
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop(_controller.selectedValues);
@@ -529,10 +535,53 @@ class _MultiSelectorDialogState<T> extends State<MultiSelectorDialog<T>> {
     );
   }
 
+  /// Scrolls to the search field after the height changes.
+  ///
+  /// The dialog shrinks gradually when the keyboard opens, which is too late
+  /// for the text field's own scrolling.
+  void _keepSearchFieldVisible() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final fieldContext = _searchFocusNode.context;
+      if (!mounted || !_searchFocusNode.hasFocus || fieldContext == null) {
+        return;
+      }
+      Scrollable.ensureVisible(fieldContext, alignment: 0.5);
+    });
+  }
+
+  /// Lays out the controls above the [content].
+  ///
+  /// The controls scroll if there isn't room for them, such as in landscape
+  /// with the keyboard open, so at least one row of the content stays visible.
+  Widget _buildBody({required List<Widget> controls, required Widget content}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (_bodyHeight != constraints.maxHeight) {
+          _bodyHeight = constraints.maxHeight;
+          _keepSearchFieldVisible();
+        }
+        return Column(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(0, constraints.maxHeight - 48),
+              ),
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(children: controls),
+              ),
+            ),
+            Expanded(child: content),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isChipStyle = widget.useChipsForSelection || widget.shape != null;
+    final isChipStyle = widget.useChipsForSelection;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -561,14 +610,22 @@ class _MultiSelectorDialogState<T> extends State<MultiSelectorDialog<T>> {
               minWidth: widget.dialogWidth ?? 300.0,
             ),
             child: Padding(
-              padding: const EdgeInsets.only(top: 16.0, left: 8, right: 8),
+              padding:
+                  widget.contentPadding ??
+                  const EdgeInsets.only(top: 16.0, left: 8, right: 8),
               child: Column(
                 children: [
-                  _buildHeader(),
-                  if (widget.showSelectAll) _buildSelectAllButton(),
                   Expanded(
-                    child:
-                        isChipStyle ? _buildChipContent() : _buildListContent(),
+                    child: _buildBody(
+                      controls: [
+                        _buildHeader(),
+                        if (widget.showSelectAll) _buildSelectAllButton(),
+                      ],
+                      content:
+                          isChipStyle
+                              ? _buildChipContent()
+                              : _buildListContent(),
+                    ),
                   ),
                   _buildActionButtons(),
                 ],
